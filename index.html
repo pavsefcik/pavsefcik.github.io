@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pavel Šefčík</title>
+  <meta name="description" content="Pavel Šefčík — Architect, Designer & Builder in Zürich.">
+  <meta name="theme-color" content="#fcf9f6">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;700&family=JetBrains+Mono:wght@400;700&family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23f58a27'/%3E%3Cstop offset='50%25' stop-color='%23e86f78'/%3E%3Cstop offset='100%25' stop-color='%23724bb7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='url(%23g)'/%3E%3C/svg%3E">
+
+  <style>
+    :root {
+      --bg: #fcf9f6;
+      --ink: #2b2b2b;
+      --band-text: #f8f8f8;
+      --font-mono: "Fira Code", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --font-display: "Montserrat", "Helvetica Neue", Arial, sans-serif;
+      --col-left: 50%;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: 16px;
+      text-size-adjust: 100%;
+    }
+
+    html, body {
+      height: 100%;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 0.9375rem; /* 15px — fixed, does not scale with window width */
+      line-height: 1.4;
+      font-weight: 400;
+      font-variant-ligatures: none;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      overflow-x: hidden;
+    }
+
+    /* Subtle Superlogical blur-lift entrance */
+    .stagger {
+      opacity: 0;
+      transform: translateY(8px);
+      filter: blur(2.5px);
+      transition:
+        opacity 0.6s var(--ease-out),
+        transform 0.6s var(--ease-out),
+        filter 0.6s var(--ease-out);
+      transition-delay: calc(var(--i, 0) * 45ms);
+      will-change: transform, opacity, filter;
+    }
+
+    body.is-ready .stagger {
+      opacity: 1;
+      transform: translateY(0);
+      filter: blur(0);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .stagger {
+        opacity: 1;
+        transform: none;
+        filter: none;
+        transition: none;
+      }
+    }
+
+    /* Main upper section — right half alignment matching New Model 2.pdf */
+    main {
+      padding-left: var(--col-left);
+      padding-right: 2rem;
+      padding-bottom: clamp(3.5rem, 10vh, 6rem);
+    }
+
+    h1 {
+      font-family: var(--font-display);
+      font-size: 2.0625rem; /* 33px */
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      line-height: 1.15;
+      margin-bottom: 2.35rem;
+      color: var(--ink);
+    }
+
+    .block {
+      margin-bottom: 1.35rem;
+    }
+
+    .block:last-child {
+      margin-bottom: 0;
+    }
+
+    strong, b {
+      font-weight: 700;
+    }
+
+    /* Links: no static underline. A hairline wipes in on hover instead.
+       Background-based so it follows every wrapped line fragment cleanly. */
+    a {
+      color: inherit;
+      text-decoration: none;
+      padding-bottom: 0.1em;
+      background-image: linear-gradient(currentColor, currentColor);
+      background-repeat: no-repeat;
+      background-position: 0 100%;
+      background-size: 0 1px;
+      transition: background-size 0.28s var(--ease-out);
+    }
+
+    a:hover,
+    a:focus-visible {
+      background-size: 100% 1px;
+    }
+
+    a:focus-visible {
+      outline: 1px solid currentColor;
+      outline-offset: 2px;
+    }
+
+    /* Prose links: marked with a small ↗ so they read as links without an underline */
+    .block a::after {
+      content: "↗";
+      display: inline-block;
+      margin-left: 0.18em;
+      font-size: 0.7em;
+      vertical-align: 0.45em;
+      opacity: 0.55;
+      transition: opacity 0.2s ease;
+    }
+
+    .block a:hover::after,
+    .block a:focus-visible::after {
+      opacity: 1;
+    }
+
+    /* Bottom rounded moving gradient band */
+    .gradient-footer {
+      position: relative;
+      width: 100%;
+      height: clamp(128px, 16.5vh, 175px);
+      border-radius: 44px 44px 0 0;
+      overflow: hidden;
+      isolation: isolate;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: clamp(1.25rem, 2.6vh, 1.85rem) 2rem clamp(1.2rem, 2.4vh, 1.75rem) var(--col-left);
+      color: var(--band-text);
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      background: linear-gradient(110deg, #f38630 0%, #f4a47e 38%, #a64d94 72%, #8c7ec2 100%);
+    }
+
+    .gradient-footer p {
+      position: relative;
+      z-index: 2;
+      user-select: text;
+      -webkit-user-select: text;
+      cursor: auto;
+      width: fit-content;
+    }
+
+    /* Keep short link phrases on one line (E-Mail, Design Paul Wood, …) */
+    .gradient-footer a {
+      white-space: nowrap;
+    }
+
+    .field-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 0;
+      opacity: 0;
+      transition: opacity 0.5s ease-out;
+      pointer-events: none;
+    }
+
+    .field-canvas.drawn {
+      opacity: 1;
+    }
+
+    .field-grain {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      image-rendering: pixelated;
+      mix-blend-mode: overlay;
+      background-repeat: repeat;
+      opacity: 0.22;
+    }
+
+    /* Responsive adjustments for smaller screens */
+    @media (max-width: 900px) {
+      :root {
+        --col-left: 34%;
+      }
+    }
+
+    @media (max-width: 640px) {
+      :root {
+        --col-left: 1.75rem;
+      }
+      body {
+        font-size: 0.875rem; /* 14px */
+      }
+      h1 {
+        font-size: 1.75rem; /* 28px */
+      }
+      .gradient-footer {
+        border-radius: 28px 28px 0 0;
+        height: 140px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <main>
+    <h1 class="stagger" style="--i: 0">PAVEL ŠEFČÍK</h1>
+
+    <div class="block stagger" style="--i: 1">
+      <p>Architect, Designer &amp; Builder in Zürich</p>
+      <p>MSc in Architecture // CTU Prague</p>
+    </div>
+
+    <div class="block stagger" style="--i: 2">
+      <p><strong>Focus</strong></p>
+      <p>Planning and design of complex architecture projects</p>
+      <p>Extensive experience with ArchiCAD, BIM and AI tools</p>
+    </div>
+
+    <div class="block stagger" style="--i: 3">
+      <p><strong>Currently</strong></p>
+      <p><a href="https://www.ruprecht-architekten.ch/portfolio/universitaet-misericorde/" target="_blank" rel="noopener">University of Fribourg Miséricorde Extension</a></p>
+      <p>Ruprecht Architekten</p>
+    </div>
+  </main>
+
+  <footer class="gradient-footer" id="fieldWrap" title="Click background to shift gradient">
+    <canvas class="field-canvas" id="fieldCanvas"></canvas>
+    <div class="field-grain" id="fieldGrain" aria-hidden="true"></div>
+
+    <p class="stagger" style="--i: 4">
+      <a href="https://drive.google.com/file/d/1pHiM_r4zM457n_dc_hJVNtK6YiUH6EPe/view?usp=sharing" target="_blank" rel="noopener"><strong>Portfolio/PDF</strong></a> // <a href="https://github.com/pavsefcik" target="_blank" rel="noopener"><strong>Digital</strong> GitHub</a> // <a href="https://www.paulwoodstore.com" target="_blank" rel="noopener"><strong>Design</strong> Paul Wood</a>
+    </p>
+
+    <p class="stagger" style="--i: 5">
+      <a href="https://www.linkedin.com/in/pavel-sefcik" target="_blank" rel="noopener">Linkedin</a> // <a href="https://www.instagram.com/pavel_sefcik/" target="_blank" rel="noopener">Instagram</a> // <a href="https://www.strava.com/athletes/32253283" target="_blank" rel="noopener">Strava</a> // <a href="mailto:pavelsefcik@gmail.com">E-Mail</a>
+    </p>
+  </footer>
+
+  <script>
+    (function () {
+      requestAnimationFrame(() => {
+        document.body.classList.add("is-ready");
+      });
+
+      // Procedural 2-octave value-noise gradient engine + pixelated grain
+      function smoothstep(t) {
+        return t * t * (3 - 2 * t);
+      }
+
+      function hash2D(x, y) {
+        let n = (x * 374761393 + y * 668265263) | 0;
+        n = Math.imul(n ^ (n >>> 13), 1274126177);
+        n ^= n >>> 16;
+        return (n >>> 0) / 4294967296;
+      }
+
+      function valueNoise(x, y) {
+        const xi = Math.floor(x);
+        const yi = Math.floor(y);
+        const xf = smoothstep(x - xi);
+        const yf = smoothstep(y - yi);
+        const n00 = hash2D(xi, yi);
+        const n10 = hash2D(xi + 1, yi);
+        const n01 = hash2D(xi, yi + 1);
+        const n11 = hash2D(xi + 1, yi + 1);
+        return n00 + (n10 - n00) * xf + (n01 - n00) * yf + (n00 - n10 - n01 + n11) * xf * yf;
+      }
+
+      function fbm(x, y) {
+        let v = 0.5 * valueNoise(x, y);
+        x = x * 2.03 + 17.13;
+        y = y * 2.03 + 9.71;
+        v += 0.25 * valueNoise(x, y);
+        return v * 1.25;
+      }
+
+      function sampleRamp(data, idx, stops, t) {
+        if (t <= stops[0][0]) {
+          const c = stops[0][1];
+          data[idx] = c[0]; data[idx + 1] = c[1]; data[idx + 2] = c[2]; data[idx + 3] = 255;
+          return;
+        }
+        for (let i = 1; i < stops.length; i++) {
+          const [p1, c1] = stops[i];
+          if (t <= p1) {
+            const [p0, c0] = stops[i - 1];
+            const f = (t - p0) / (p1 - p0);
+            data[idx]     = c0[0] + (c1[0] - c0[0]) * f;
+            data[idx + 1] = c0[1] + (c1[1] - c0[1]) * f;
+            data[idx + 2] = c0[2] + (c1[2] - c0[2]) * f;
+            data[idx + 3] = 255;
+            return;
+          }
+        }
+        const last = stops[stops.length - 1][1];
+        data[idx] = last[0]; data[idx + 1] = last[1]; data[idx + 2] = last[2]; data[idx + 3] = 255;
+      }
+
+      // Color ramps: starting with the exact warm orange -> peach-rose -> magenta-plum -> lavender from New Model 2.pdf
+      const RAMPS = [
+        // 0: New Model 2 (Warm Orange -> Peach Rose -> Deep Magenta -> Soft Lavender)
+        [
+          [0.00, [242, 126, 38]],
+          [0.26, [244, 152, 114]],
+          [0.48, [238, 126, 128]],
+          [0.72, [162, 68, 146]],
+          [1.00, [136, 124, 194]]
+        ],
+        // 1: Thermal Sky (Fiery Orange -> Warm Blush -> Cerulean Blue)
+        [
+          [0.00, [238, 72, 34]],
+          [0.32, [248, 156, 94]],
+          [0.65, [86, 158, 224]],
+          [1.00, [28, 104, 188]]
+        ],
+        // 2: Lagoon / Dusk (Teal -> Cobalt -> Violet -> Coral)
+        [
+          [0.00, [52, 184, 178]],
+          [0.35, [48, 102, 218]],
+          [0.72, [158, 118, 222]],
+          [1.00, [242, 128, 104]]
+        ],
+        // 3: Cobalt / Amber
+        [
+          [0.00, [236, 118, 34]],
+          [0.38, [224, 148, 132]],
+          [0.70, [74, 108, 236]],
+          [1.00, [42, 66, 198]]
+        ]
+      ];
+
+      const canvas = document.getElementById("fieldCanvas");
+      const grainEl = document.getElementById("fieldGrain");
+      const wrapEl = document.getElementById("fieldWrap");
+      const ctx = canvas.getContext("2d");
+
+      // 200x200 tileable grain texture
+      (function buildGrainTile() {
+        const gCanvas = document.createElement("canvas");
+        gCanvas.width = 200;
+        gCanvas.height = 200;
+        const gCtx = gCanvas.getContext("2d");
+        const img = gCtx.createImageData(200, 200);
+        const depth = 80;
+        for (let y = 0; y < 200; y++) {
+          for (let x = 0; x < 200; x++) {
+            const i = (y * 200 + x) * 4;
+            const v = 128 + (hash2D(x + 4096, y + 4096) - 0.5) * 2 * depth;
+            img.data[i] = img.data[i + 1] = img.data[i + 2] = v;
+            img.data[i + 3] = 255;
+          }
+        }
+        gCtx.putImageData(img, 0, 0);
+        const dpr = window.devicePixelRatio || 1;
+        grainEl.style.backgroundImage = `url(${gCanvas.toDataURL()})`;
+        grainEl.style.backgroundSize = `${Math.round(200 / dpr)}px ${Math.round(200 / dpr)}px`;
+      })();
+
+      const offCanvas = document.createElement("canvas");
+      const offCtx = offCanvas.getContext("2d");
+      let imgData = null;
+      let uCoords = null;
+      let vCoords = null;
+      let dither = null;
+      let bufW = 0;
+      let bufH = 0;
+
+      let rampIdx = 0;
+      let phase = 0;
+      let targetMouseX = 0;
+      let targetMouseY = 0;
+      let curMouseX = 0;
+      let curMouseY = 0;
+      let lastTime = performance.now();
+
+      function ensureBuffer(w, h) {
+        if (w === bufW && h === bufH) return;
+        bufW = w;
+        bufH = h;
+        offCanvas.width = w;
+        offCanvas.height = h;
+        imgData = offCtx.createImageData(w, h);
+        uCoords = new Float64Array(w);
+        vCoords = new Float64Array(h);
+        dither = new Float64Array(w * h);
+        for (let x = 0; x < w; x++) uCoords[x] = x / w;
+        for (let y = 0; y < h; y++) {
+          vCoords[y] = y / h;
+          for (let x = 0; x < w; x++) {
+            dither[y * w + x] = hash2D(x, y + 7919) - 0.5;
+          }
+        }
+      }
+
+      function renderFrame(now) {
+        const dt = Math.min(now - lastTime, 100) / 1000;
+        lastTime = now;
+        phase += dt * 0.14;
+
+        curMouseX += (targetMouseX - curMouseX) * 0.06;
+        curMouseY += (targetMouseY - curMouseY) * 0.06;
+
+        const rectW = wrapEl.clientWidth;
+        const rectH = wrapEl.clientHeight;
+        if (rectW && rectH) {
+          const scale = 0.16;
+          const dw = Math.max(32, Math.round(rectW * scale));
+          const dh = Math.max(14, Math.round(rectH * scale));
+          ensureBuffer(dw, dh);
+
+          if (canvas.width !== dw) canvas.width = dw;
+          if (canvas.height !== dh) canvas.height = dh;
+
+          const stops = RAMPS[rampIdx];
+          const data = imgData.data;
+          const aspect = Math.min(2.6, rectW / rectH);
+          const freq = 1.35;
+          const warp = 0.42;
+          const angle = (18 + Math.sin(phase * 0.55) * 7) * (Math.PI / 180);
+          const cosA = Math.cos(angle) * aspect;
+          const sinA = Math.sin(angle);
+          const minProj = Math.min(0, cosA) + Math.min(0, sinA);
+          const rangeProj = Math.abs(cosA) + Math.abs(sinA) || 1;
+
+          for (let y = 0; y < dh; y++) {
+            const v = vCoords[y];
+            const ny = v * freq + curMouseY * 0.35 + Math.cos(phase * 0.45) * 0.18;
+            for (let x = 0; x < dw; x++) {
+              const idx = y * dw + x;
+              const u = uCoords[x];
+              const nx = u * freq * aspect + phase + curMouseX * 0.35;
+              const base = (u * cosA + v * sinA - minProj) / rangeProj;
+              const nVal = fbm(nx, ny) - 0.47;
+              let t = base * 0.84 + 0.08 + nVal * warp + dither[idx] * 0.008;
+              t = Math.min(1, Math.max(0, t));
+              t = smoothstep(t);
+              sampleRamp(data, idx * 4, stops, t);
+            }
+          }
+
+          offCtx.putImageData(imgData, 0, 0);
+          ctx.clearRect(0, 0, dw, dh);
+          ctx.drawImage(offCanvas, 0, 0);
+          if (!canvas.classList.contains("drawn")) {
+            canvas.classList.add("drawn");
+          }
+        }
+
+        if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          requestAnimationFrame(renderFrame);
+        }
+      }
+
+      requestAnimationFrame(renderFrame);
+
+      wrapEl.addEventListener("pointermove", (e) => {
+        const r = wrapEl.getBoundingClientRect();
+        targetMouseX = ((e.clientX - r.left) / r.width - 0.5) * 1.2;
+        targetMouseY = ((e.clientY - r.top) / r.height - 0.5) * 1.2;
+      });
+
+      wrapEl.addEventListener("pointerleave", () => {
+        targetMouseX = 0;
+        targetMouseY = 0;
+      });
+
+      wrapEl.addEventListener("click", (e) => {
+        if (e.target.closest("a")) return;
+        rampIdx = (rampIdx + 1) % RAMPS.length;
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          requestAnimationFrame(renderFrame);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
