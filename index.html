@@ -147,16 +147,12 @@
       display: inline-block;
       margin-left: 0.18em;
       font-size: 0.5em;
-      font-weight: 400;
+      /* full-strength ink matching the link text; 600 thickens the hairline
+         arrow so it still reads at ~11px. Tune between 500 and 700 to taste. */
+      font-weight: 600;
+      -webkit-text-stroke: 0.02em currentColor;
       vertical-align: 1.05em;
       line-height: 0;
-      opacity: 0.55;
-      transition: opacity 0.2s ease;
-    }
-
-    .lede a:hover::after,
-    .lede a:focus-visible::after {
-      opacity: 1;
     }
 
     .meta {
