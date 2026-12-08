@@ -139,15 +139,17 @@
       background-size: 100% 1px;
     }
 
-    /* Same mark as the classic page: 0.5em keeps its absolute size (≈11px)
-       while the copy here is larger, 0.45em is the classic raise. */
+    /* Same mark as the classic page: 0.5em keeps its absolute size (≈11px).
+       The raise is in em of the small glyph, so 1.05em lifts it clear of the
+       baseline and reads as a true superscript (upper index). */
     .lede a::after {
       content: "\2197\FE0E"; /* U+FE0E keeps it a text arrow, never the emoji */
       display: inline-block;
       margin-left: 0.18em;
       font-size: 0.5em;
       font-weight: 400;
-      vertical-align: 0.45em;
+      vertical-align: 1.05em;
+      line-height: 0;
       opacity: 0.55;
       transition: opacity 0.2s ease;
     }
