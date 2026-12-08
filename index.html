@@ -142,14 +142,13 @@
     /* Same mark as the classic page: 0.5em keeps its absolute size (≈11px)
        while the copy here is larger, 0.45em is the classic raise. */
     .lede a::after {
-      content: "\2197\FE0E"; /* U+FE0E forces the text arrow, never the emoji */
+      content: "\2197\FE0E"; /* U+FE0E keeps it a text arrow, never the emoji */
       display: inline-block;
-      margin-left: 0.16em;
-      font-family: var(--font-mono);
-      font-size: 0.55em;
+      margin-left: 0.18em;
+      font-size: 0.5em;
       font-weight: 400;
       vertical-align: 0.45em;
-      opacity: 0.6;
+      opacity: 0.55;
       transition: opacity 0.2s ease;
     }
 
@@ -374,7 +373,7 @@
     <div class="content">
       <div class="lede stagger" style="--i: 0">
         <p>I am a Zürich-based architect, designer and builder. My work focuses on the planning and design of complex architecture projects, bridging traditional craft with advanced BIM and AI workflows.</p>
-        <p>Currently, I am working on the <a href="https://www.ruprecht-architekten.ch/portfolio/universitaet-misericorde/" target="_blank" rel="noopener">University of Fribourg Miséricorde Extension at Ruprecht Architekten</a></p>
+        <p>Currently, I am working on the <a href="https://www.ruprecht-architekten.ch/portfolio/universitaet-misericorde/" target="_blank" rel="noopener">University of Fribourg Miséricorde Extension at Ruprecht Architekten.</a></p>
         <p>Alongside that, I develop software tools and design tactile physical products.</p>
       </div>
 
