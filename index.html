@@ -122,7 +122,7 @@
     }
 
     /* Inline links: no static underline, a hairline wipes in on hover, and a
-       small ↗ marks them — same behaviour as the classic page. */
+       small ↗ marks them. */
     .lede a {
       color: inherit;
       text-decoration: none;
@@ -139,7 +139,7 @@
       background-size: 100% 1px;
     }
 
-    /* Same mark as the classic page: 0.5em keeps its absolute size (≈11px).
+    /* Link mark: 0.5em keeps its absolute size (≈11px).
        The raise is in em of the small glyph, so 1.05em lifts it clear of the
        baseline and reads as a true superscript (upper index). */
     .lede a::after {
@@ -166,10 +166,12 @@
       padding-top: clamp(3rem, 8vh, 5rem);
       padding-bottom: clamp(0.5rem, 1.2vh, 0.85rem);
       display: flex;
+      /* One row whenever it fits; wrapping (Contact dropping below) is only a
+         last resort for columns narrower than the three groups need. */
       flex-wrap: wrap;
       align-items: flex-start;
       justify-content: space-between;
-      column-gap: clamp(1.1rem, 3.4vw, 3rem);
+      column-gap: clamp(0.9rem, 2.4vw, 2.2rem);
       row-gap: 1.75rem;
     }
 
@@ -266,6 +268,28 @@
       color: var(--ink);
     }
 
+    /* The name is re-fitted on every resize frame; once the page has settled,
+       let it glide between sizes instead of snapping. */
+    body.is-settled .rail-name,
+    body.is-settled .mobile-name span {
+      transition:
+        font-size 0.35s var(--ease-out),
+        bottom 0.35s var(--ease-out),
+        margin-left 0.35s var(--ease-out);
+    }
+
+    body.is-settled .rail {
+      transition: right 0.35s var(--ease-out);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      body.is-settled .rail-name,
+      body.is-settled .mobile-name span,
+      body.is-settled .rail {
+        transition: none;
+      }
+    }
+
     /* ---------- gradient footer band ---------- */
     .gradient-footer {
       position: relative;
@@ -314,7 +338,9 @@
       }
     }
 
-    @media (max-width: 720px) {
+    /* Handover: below this width the vertical rail would crowd the copy, so
+       the name switches to the horizontal one above the band. */
+    @media (max-width: 900px) {
       .stage {
         padding-left: var(--pad);
         padding-right: var(--pad);
@@ -353,7 +379,7 @@
     }
 
     /* short desktop viewports: tighten the vertical rhythm */
-    @media (min-width: 721px) and (max-height: 720px) {
+    @media (min-width: 901px) and (max-height: 720px) {
       .lede {
         margin-top: clamp(2rem, 9vh, 4rem);
         font-size: clamp(0.95rem, 0.7rem + 0.5vw, 1.15rem);
@@ -361,6 +387,47 @@
       .meta {
         padding-top: 1.75rem;
         padding-bottom: 1.25rem;
+      }
+    }
+
+    /* big screens: the hero copy is centred in the space above the meta
+       block (the meta stays pinned to the bottom) */
+    @media (min-width: 901px) {
+      .content {
+        display: grid;
+        grid-template-rows: 1fr auto;
+      }
+      .lede {
+        align-self: center;
+        margin-top: 0;
+        margin-bottom: 0;
+        padding-block: clamp(1rem, 3vh, 2rem);
+      }
+      .meta {
+        margin-top: 0;
+      }
+    }
+
+    /* Big screens with room to spare: nudge the copy down so it reads centred
+       against the whole stage (top of page to footer band) rather than only the
+       space above the links, sitting a touch below dead centre. --lede-shift is
+       computed in JS because the nudge is capped by the free space between the
+       copy and the meta block; without JS it stays 0 and nothing overlaps. */
+    @media (min-width: 901px) and (min-height: 700px) {
+      .lede {
+        position: relative;
+        top: var(--lede-shift, 0px);
+      }
+      /* Once the page has settled, the copy glides to its new height instead
+         of snapping while the window is resized. */
+      body.is-settled .lede {
+        transition: top 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+    }
+
+    @media (min-width: 901px) and (min-height: 700px) and (prefers-reduced-motion: reduce) {
+      body.is-settled .lede {
+        transition: none;
       }
     }
 
@@ -391,7 +458,7 @@
           <ul>
             <li><a href="https://nzp6drskrruz.opentunnel.xyz/portfolio" target="_blank" rel="noopener" data-preload-pdf>Portfolio</a></li>
             <li><a href="https://github.com/pavsefcik" target="_blank" rel="noopener">GitHub</a></li>
-            <li><a href="https://www.paulwoodstore.com" target="_blank" rel="noopener">Paul Wood</a></li>
+            <li><a href="https://www.paulwoodstore.com" target="_blank" rel="noopener">Paul Wood Design</a></li>
           </ul>
         </div>
 
@@ -419,7 +486,7 @@
     </div>
   </div>
 
-  <div class="mobile-name" id="bandName" aria-hidden="true"><span>Pavel Šefčík</span></div>
+  <div class="mobile-name" id="bandName"><span>Pavel Šefčík</span></div>
 
   <footer class="gradient-footer" id="fieldWrap" title="Click background to shift gradient">
     <canvas class="field-canvas" id="fieldCanvas"></canvas>
@@ -432,8 +499,13 @@
       const bandName = document.querySelector(".mobile-name span");
       const rail = document.querySelector(".rail");
       const bandWrap = document.getElementById("bandName");
+      const meta = document.querySelector(".meta");
+      const lede = document.querySelector(".lede");
+      const content = document.querySelector(".content");
 
       const GAP = 7; // desired distance from the window edge for the ink
+      // Must match the CSS handover breakpoint above.
+      const MOBILE = "(max-width: 900px)";
 
       // Measure the actual ink box of the name with a canvas, so the fit is
       // driven by the glyphs (not the line box).
@@ -490,8 +562,29 @@
         return parseFloat(getComputedStyle(bandWrap).paddingLeft) || 0;
       }
 
+      // The hero copy is centred in the space above the meta block (CSS grid).
+      // Shift it down by half the meta height to centre it against the whole
+      // stage instead, plus a little extra so it sits low; cap the shift so the
+      // copy can never run into the meta block on shorter windows. The final
+      // position is two lines higher than that fullest nudge.
+      function measureHeroShift() {
+        if (!meta || !lede || !content) return;
+        if (window.matchMedia(MOBILE).matches) {
+          document.documentElement.style.removeProperty("--lede-shift");
+          return;
+        }
+        const cs = getComputedStyle(lede);
+        const lineH = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.42;
+        const metaH = meta.offsetHeight;
+        const slack = content.clientHeight - metaH - lede.offsetHeight;
+        const want = metaH / 2 + window.innerHeight * 0.02;
+        const shift = slack > 0 ? Math.max(0, Math.min(want, slack / 2) - lineH * 2) : 0;
+        document.documentElement.style.setProperty("--lede-shift", shift.toFixed(1) + "px");
+      }
+
       function fit() {
-        const mobile = window.matchMedia("(max-width: 720px)").matches;
+        measureHeroShift();
+        const mobile = window.matchMedia(MOBILE).matches;
         if (mobile) {
           fitHorizontal(bandName, bandWrap, padX());
         } else {
@@ -504,14 +597,32 @@
       fit();
       window.addEventListener("load", fit);
 
+      // Let the first paint land, then allow the hero copy to transition; from
+      // here on every resize nudges it smoothly into place.
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => document.body.classList.add("is-settled"));
+      });
+
       let raf = 0;
+      let settleTimer = 0;
       window.addEventListener("resize", () => {
         cancelAnimationFrame(raf);
         raf = requestAnimationFrame(fit);
+        // Once the easing has caught up, re-fit from the final geometry: the
+        // name/gutter measurements taken mid-transition would otherwise be
+        // left slightly off until the next resize.
+        clearTimeout(settleTimer);
+        settleTimer = setTimeout(fit, 420);
       });
 
       if (document.fonts && document.fonts.ready) {
         document.fonts.ready.then(fit);
+      }
+
+      if (window.ResizeObserver) {
+        const ro = new ResizeObserver(measureHeroShift);
+        if (meta) ro.observe(meta);
+        if (lede) ro.observe(lede);
       }
 
       // ---------------------------------------------------------------
@@ -587,7 +698,7 @@
           [0.80, [61, 107, 221]],
           [1.00, [96, 110, 222]]
         ],
-        // Warm (the classic pavsefcik.com band)
+        // Warm (the earlier pavsefcik.com band)
         [
           [0.00, [242, 126, 38]],
           [0.26, [244, 152, 114]],
