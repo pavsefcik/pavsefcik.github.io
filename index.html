@@ -5,23 +5,30 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Pavel Šefčík</title>
   <meta name="description" content="Pavel Šefčík — Architect, Designer & Builder in Zürich.">
-  <meta name="theme-color" content="#fcf9f6">
+  <meta name="theme-color" content="#ffffff">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;700&family=JetBrains+Mono:wght@400;700&family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23f58a27'/%3E%3Cstop offset='50%25' stop-color='%23e86f78'/%3E%3Cstop offset='100%25' stop-color='%23724bb7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='url(%23g)'/%3E%3C/svg%3E">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2336a8b8'/%3E%3Cstop offset='50%25' stop-color='%232f77d4'/%3E%3Cstop offset='100%25' stop-color='%23606ede'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='url(%23g)'/%3E%3C/svg%3E">
+
+  <noscript><style>.stagger{opacity:1;transform:none;filter:none}</style></noscript>
 
   <style>
     :root {
-      --bg: #fcf9f6;
-      --ink: #2b2b2b;
-      --band-text: #f8f8f8;
-      --font-mono: "Fira Code", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      --font-display: "Montserrat", "Helvetica Neue", Arial, sans-serif;
-      --col-left: 50%;
+      --bg: #ffffff;
+      --ink: #111111;
+      --muted: #7b7b7b;
+      --font-sans: "Inter Tight", "Helvetica Neue", Helvetica, Arial, sans-serif;
+      --font-display: "Inter Tight", "Helvetica Neue", Helvetica, Arial, sans-serif;
+      --font-mono: "Fira Code", ui-monospace, Menlo, monospace;
+      --pad: clamp(1.25rem, 2.6vw, 2rem);
+      --edge: clamp(2px, 0.55vw, 9px);
+      --copy-w: 26rem;
+      --rail-space: 150px;
       --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --band-text: #fbfbfb;
     }
 
     *, *::before, *::after {
@@ -39,10 +46,7 @@
       height: 100%;
       background-color: var(--bg);
       color: var(--ink);
-      font-family: var(--font-mono);
-      font-size: 0.9375rem; /* 15px — fixed, does not scale with window width */
-      line-height: 1.4;
-      font-weight: 400;
+      font-family: var(--font-sans);
       font-variant-ligatures: none;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
@@ -52,20 +56,19 @@
       min-height: 100svh;
       display: flex;
       flex-direction: column;
-      justify-content: flex-end;
       overflow-x: hidden;
     }
 
-    /* Subtle Superlogical blur-lift entrance */
+    /* ---------- entrance ---------- */
     .stagger {
       opacity: 0;
       transform: translateY(8px);
       filter: blur(2.5px);
       transition:
-        opacity 0.6s var(--ease-out),
-        transform 0.6s var(--ease-out),
-        filter 0.6s var(--ease-out);
-      transition-delay: calc(var(--i, 0) * 45ms);
+        opacity 0.7s var(--ease-out),
+        transform 0.7s var(--ease-out),
+        filter 0.7s var(--ease-out);
+      transition-delay: calc(var(--i, 0) * 55ms);
       will-change: transform, opacity, filter;
     }
 
@@ -84,38 +87,43 @@
       }
     }
 
-    /* Main upper section — right half alignment matching New Model 2.pdf */
-    main {
-      padding-left: var(--col-left);
-      padding-right: 2rem;
-      padding-bottom: clamp(3.5rem, 10vh, 6rem);
+    /* ---------- stage ---------- */
+    .stage {
+      flex: 1 1 auto;
+      position: relative;
+      display: flex;
+      align-items: stretch;
+      gap: clamp(1.25rem, 3vw, 3rem);
+      padding: var(--pad) calc(var(--edge) + var(--rail-space)) 0 var(--pad);
     }
 
-    h1 {
-      font-family: var(--font-display);
-      font-size: 2.0625rem; /* 33px */
-      font-weight: 800;
-      letter-spacing: 0.03em;
-      line-height: 1.15;
-      margin-bottom: 2.35rem;
+    /* Reading block: its left edge lands on the centre line when the window is
+       wide enough, otherwise it sits left with a gutter. */
+    .content {
+      display: flex;
+      flex-direction: column;
+      flex: 1 1 auto;
+      min-width: 0;
+      padding-left: clamp(0px, 6vw, 5rem);
+    }
+
+    .lede {
+      margin-top: clamp(3.5rem, 21vh, 13rem);
+      max-width: var(--copy-w);
+      font-size: clamp(1rem, 0.6rem + 0.75vw, 1.35rem);
+      line-height: 1.42;
+      font-weight: 600;
+      letter-spacing: -0.005em;
       color: var(--ink);
     }
 
-    .block {
-      margin-bottom: 1.35rem;
+    .lede p + p {
+      margin-top: 1.4em;
     }
 
-    .block:last-child {
-      margin-bottom: 0;
-    }
-
-    strong, b {
-      font-weight: 700;
-    }
-
-    /* Links: no static underline. A hairline wipes in on hover instead.
-       Background-based so it follows every wrapped line fragment cleanly. */
-    a {
+    /* Inline links: no static underline, a hairline wipes in on hover, and a
+       small ↗ marks them — same behaviour as the classic page. */
+    .lede a {
       color: inherit;
       text-decoration: none;
       padding-bottom: 0.1em;
@@ -126,63 +134,142 @@
       transition: background-size 0.28s var(--ease-out);
     }
 
-    a:hover,
-    a:focus-visible {
+    .lede a:hover,
+    .lede a:focus-visible {
       background-size: 100% 1px;
     }
 
-    a:focus-visible {
-      outline: 1px solid currentColor;
-      outline-offset: 2px;
-    }
-
-    /* Prose links: marked with a small ↗ so they read as links without an underline */
-    .block a::after {
+    /* Same mark as the classic page: 0.5em keeps its absolute size (≈11px)
+       while the copy here is larger, 0.45em is the classic raise. */
+    .lede a::after {
       content: "↗";
       display: inline-block;
       margin-left: 0.18em;
-      font-size: 0.7em;
+      font-size: 0.5em;
+      font-weight: 400;
       vertical-align: 0.45em;
       opacity: 0.55;
       transition: opacity 0.2s ease;
     }
 
-    .block a:hover::after,
-    .block a:focus-visible::after {
+    .lede a:hover::after,
+    .lede a:focus-visible::after {
       opacity: 1;
     }
 
-    /* Bottom rounded moving gradient band */
+    .meta {
+      margin-top: auto;
+      width: var(--copy-w);
+      max-width: 100%;
+      padding-top: clamp(3rem, 8vh, 5rem);
+      padding-bottom: clamp(0.5rem, 1.2vh, 0.85rem);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      column-gap: clamp(1.1rem, 3.4vw, 3rem);
+      row-gap: 1.75rem;
+    }
+
+    .meta h2 {
+      font-family: var(--font-sans);
+      font-size: 0.75rem;
+      font-weight: 400;
+      letter-spacing: 0.055em;
+      text-transform: uppercase;
+      color: var(--ink);
+      margin-bottom: 1.05rem;
+    }
+
+    .meta ul {
+      list-style: none;
+      font-size: 0.9375rem;
+      line-height: 1.5;
+    }
+
+    .meta li {
+      white-space: nowrap;
+    }
+
+    .meta a {
+      color: inherit;
+      text-decoration: none;
+      padding-bottom: 0.08em;
+      background-image: linear-gradient(currentColor, currentColor);
+      background-repeat: no-repeat;
+      background-position: 0 100%;
+      background-size: 0 1px;
+      transition: background-size 0.28s var(--ease-out);
+    }
+
+    .meta a:hover,
+    .meta a:focus-visible {
+      background-size: 100% 1px;
+    }
+
+    a:focus-visible {
+      outline: 1px solid currentColor;
+      outline-offset: 3px;
+    }
+
+    /* ---------- vertical name rail (desktop) ---------- */
+    /* Anchored to the right edge; the name is horizontal text rotated -90deg
+       about its own bottom-right corner, so it reads bottom-to-top and its
+       ink can never spill past the window edge. */
+    .rail {
+      position: absolute;
+      top: 0;
+      right: var(--edge);
+      bottom: 0;
+      width: 0;
+      pointer-events: none;
+    }
+
+    .rail-name {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      transform-origin: 0 100%;
+      transform: rotate(-90deg);
+      white-space: nowrap;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(2rem, 8vw, 6rem); /* pre-fit fallback; JS sets the exact size */
+      letter-spacing: -0.045em;
+      line-height: 1;
+      color: var(--ink);
+    }
+
+    /* ---------- mobile name, in flow just above the band ---------- */
+    .mobile-name {
+      display: none;
+      flex: 0 0 auto;
+      padding: clamp(0.75rem, 2vh, 1.25rem) 7px 0;
+    }
+
+    .mobile-name span {
+      display: inline-block;
+      white-space: nowrap;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(2.5rem, 13vw, 6rem); /* pre-fit fallback; JS sets the exact size */
+      letter-spacing: -0.045em;
+      line-height: 0.9;
+      color: var(--ink);
+    }
+
+    /* ---------- gradient footer band ---------- */
     .gradient-footer {
       position: relative;
       width: 100%;
       height: clamp(128px, 16.5vh, 175px);
-      border-radius: 44px 44px 0 0;
+      flex: 0 0 auto;
       overflow: hidden;
       isolation: isolate;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: clamp(1.25rem, 2.6vh, 1.85rem) 2rem clamp(1.2rem, 2.4vh, 1.75rem) var(--col-left);
-      color: var(--band-text);
       cursor: pointer;
       user-select: none;
       -webkit-user-select: none;
-      background: linear-gradient(110deg, #f38630 0%, #f4a47e 38%, #a64d94 72%, #8c7ec2 100%);
-    }
-
-    .gradient-footer p {
-      position: relative;
-      z-index: 2;
-      user-select: text;
-      -webkit-user-select: text;
-      cursor: auto;
-      width: fit-content;
-    }
-
-    /* Keep short link phrases on one line (E-Mail, Design Paul Wood, …) */
-    .gradient-footer a {
-      white-space: nowrap;
+      background: linear-gradient(100deg, #ee4822 0%, #f89c5e 32%, #569ee0 65%, #1c68bc 100%);
     }
 
     .field-canvas {
@@ -193,7 +280,7 @@
       display: block;
       z-index: 0;
       opacity: 0;
-      transition: opacity 0.5s ease-out;
+      transition: opacity 0.6s ease-out;
       pointer-events: none;
     }
 
@@ -212,73 +299,217 @@
       opacity: 0.22;
     }
 
-    /* Responsive adjustments for smaller screens */
-    @media (max-width: 900px) {
-      :root {
-        --col-left: 34%;
+    /* ---------- responsive ---------- */
+    @media (min-width: 1100px) {
+      .content {
+        padding-left: calc(50vw - var(--pad));
       }
     }
 
-    @media (max-width: 640px) {
-      :root {
-        --col-left: 1.75rem;
+    @media (max-width: 720px) {
+      .stage {
+        padding-left: var(--pad);
+        padding-right: var(--pad);
       }
-      body {
-        font-size: 0.875rem; /* 14px */
+      .rail {
+        display: none;
       }
-      h1 {
-        font-size: 1.75rem; /* 28px */
+      .mobile-name {
+        display: block;
+      }
+      .content {
+        padding-left: 0;
+      }
+      .lede {
+        margin-top: clamp(1.75rem, 6vh, 3rem);
+        max-width: none;
+        font-size: 1.0625rem;
+        line-height: 1.45;
+      }
+      .meta {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        width: auto;
+        justify-content: normal;
+        column-gap: 1.75rem;
+        row-gap: 1.75rem;
+        padding-top: clamp(1.9rem, 5vh, 2.75rem);
+        padding-bottom: clamp(0.9rem, 2.5vh, 1.3rem);
+      }
+      .meta > div:last-child {
+        grid-column: 1 / -1;
       }
       .gradient-footer {
-        border-radius: 28px 28px 0 0;
-        height: 140px;
+        height: clamp(124px, 16.5vh, 150px);
+      }
+    }
+
+    /* short desktop viewports: tighten the vertical rhythm */
+    @media (min-width: 721px) and (max-height: 720px) {
+      .lede {
+        margin-top: clamp(2rem, 9vh, 4rem);
+        font-size: clamp(0.95rem, 0.7rem + 0.5vw, 1.15rem);
+      }
+      .meta {
+        padding-top: 1.75rem;
+        padding-bottom: 1.25rem;
+      }
+    }
+
+    @media (max-width: 380px) {
+      .meta {
+        grid-template-columns: 1fr;
+        row-gap: 1.85rem;
+      }
+      .meta > div:last-child {
+        grid-column: 1;
       }
     }
   </style>
 </head>
 <body>
 
-  <main>
-    <h1 class="stagger" style="--i: 0">PAVEL ŠEFČÍK</h1>
+  <div class="stage">
+    <div class="content">
+      <div class="lede stagger" style="--i: 0">
+        <p>I am a Zürich-based architect, designer and builder. My work focuses on the planning and design of complex architecture projects, bridging traditional craft with advanced BIM and AI workflows.</p>
+        <p>Currently, I am working on the <a href="https://www.ruprecht-architekten.ch/portfolio/universitaet-misericorde/" target="_blank" rel="noopener">University of Fribourg Miséricorde Extension at Ruprecht Architekten.</a></p>
+        <p>Alongside that, I develop software tools and design tactile physical products.</p>
+      </div>
 
-    <div class="block stagger" style="--i: 1">
-      <p>Architect, Designer &amp; Builder in Zürich</p>
-      <p>MSc in Architecture // CTU Prague</p>
+      <div class="meta">
+        <div class="stagger" style="--i: 1">
+          <h2>My Work</h2>
+          <ul>
+            <li><a href="https://drive.google.com/file/d/1pHiM_r4zM457n_dc_hJVNtK6YiUH6EPe/view?usp=sharing" target="_blank" rel="noopener">Portfolio</a></li>
+            <li><a href="https://github.com/pavsefcik" target="_blank" rel="noopener">GitHub</a></li>
+            <li><a href="https://www.paulwoodstore.com" target="_blank" rel="noopener">Paul Wood</a></li>
+          </ul>
+        </div>
+
+        <div class="stagger" style="--i: 2">
+          <h2>Social</h2>
+          <ul>
+            <li><a href="https://www.linkedin.com/in/pavel-sefcik" target="_blank" rel="noopener">LinkedIn</a></li>
+            <li><a href="https://www.instagram.com/pavel_sefcik/" target="_blank" rel="noopener">Instagram</a></li>
+            <li><a href="https://www.strava.com/athletes/32253283" target="_blank" rel="noopener">Strava</a></li>
+          </ul>
+        </div>
+
+        <div class="stagger" style="--i: 3">
+          <h2>Contact</h2>
+          <ul>
+            <li><a href="tel:+41766876214">+41 76 687 62 14</a></li>
+            <li><a href="mailto:pavelsefcik@gmail.com">pavelsefcik@gmail.com</a></li>
+          </ul>
+        </div>
+      </div>
     </div>
 
-    <div class="block stagger" style="--i: 2">
-      <p><strong>Focus</strong></p>
-      <p>Planning and design of complex architecture projects</p>
-      <p>Extensive experience with ArchiCAD, BIM and AI tools</p>
+    <div class="rail">
+      <h1 class="rail-name">Pavel Šefčík</h1>
     </div>
+  </div>
 
-    <div class="block stagger" style="--i: 3">
-      <p><strong>Currently</strong></p>
-      <p><a href="https://www.ruprecht-architekten.ch/portfolio/universitaet-misericorde/" target="_blank" rel="noopener">University of Fribourg Miséricorde Extension</a></p>
-      <p>Ruprecht Architekten</p>
-    </div>
-  </main>
+  <div class="mobile-name" id="bandName" aria-hidden="true"><span>Pavel Šefčík</span></div>
 
   <footer class="gradient-footer" id="fieldWrap" title="Click background to shift gradient">
     <canvas class="field-canvas" id="fieldCanvas"></canvas>
     <div class="field-grain" id="fieldGrain" aria-hidden="true"></div>
-
-    <p class="stagger" style="--i: 4">
-      <a href="https://drive.google.com/file/d/1pHiM_r4zM457n_dc_hJVNtK6YiUH6EPe/view?usp=sharing" target="_blank" rel="noopener"><strong>Portfolio/PDF</strong></a> // <a href="https://github.com/pavsefcik" target="_blank" rel="noopener"><strong>Digital</strong> GitHub</a> // <a href="https://www.paulwoodstore.com" target="_blank" rel="noopener"><strong>Design</strong> Paul Wood</a>
-    </p>
-
-    <p class="stagger" style="--i: 5">
-      <a href="https://www.linkedin.com/in/pavel-sefcik" target="_blank" rel="noopener">Linkedin</a> // <a href="https://www.instagram.com/pavel_sefcik/" target="_blank" rel="noopener">Instagram</a> // <a href="https://www.strava.com/athletes/32253283" target="_blank" rel="noopener">Strava</a> // <a href="mailto:pavelsefcik@gmail.com">E-Mail</a>
-    </p>
   </footer>
 
   <script>
     (function () {
-      requestAnimationFrame(() => {
-        document.body.classList.add("is-ready");
+      const railName = document.querySelector(".rail-name");
+      const bandName = document.querySelector(".mobile-name span");
+      const rail = document.querySelector(".rail");
+      const bandWrap = document.getElementById("bandName");
+
+      const GAP = 7; // desired distance from the window edge for the ink
+
+      // Measure the actual ink box of the name with a canvas, so the fit is
+      // driven by the glyphs (not the line box).
+      function inkMetrics(fontPx, text) {
+        const c = document.createElement("canvas").getContext("2d");
+        c.font = `700 ${fontPx}px "Inter Tight", "Helvetica Neue", Helvetica, Arial, sans-serif`;
+        const m = c.measureText(text);
+        return {
+          adv: m.width,
+          left: m.actualBoundingBoxLeft || 0,   // ink left of the text origin
+          right: m.actualBoundingBoxRight || 0  // ink right of the text origin
+        };
+      }
+
+      function fitVertical(el, boxEl) {
+        const roomH = boxEl.clientHeight;
+        if (!roomH) return;
+        const m = inkMetrics(100, el.textContent);
+        // canvas ignores the CSS letter-spacing, so fold it back in: negative
+        // tracking pulls every glyph after the first one closer.
+        const n = el.textContent.length;
+        const inkLen = m.left + m.right + n * -4.5;
+        if (inkLen <= 0) return;
+        // Ink spans the full height minus the same gap we use on the right.
+        let size = 100 * (roomH - GAP * 2) / inkLen;
+        size = Math.min(size, window.innerWidth * 0.17);
+        el.style.fontSize = size.toFixed(2) + "px";
+        // WebKit also applies the (negative) tracking before the first glyph,
+        // which nudges the ink towards the top of the rotated strip; give it back.
+        el.style.bottom = (GAP - 0.045 * size).toFixed(1) + "px";
+        // Pull the box out so the ink sits GAP px from the right edge.
+        boxEl.style.right = (GAP - 0.12 * size).toFixed(1) + "px";
+        // Reserve room for the rotated strip so text never runs underneath it.
+        const r = el.getBoundingClientRect();
+        const space = Math.max(0, window.innerWidth - r.left) + 16;
+        document.documentElement.style.setProperty("--rail-space", space.toFixed(0) + "px");
+      }
+
+      function fitHorizontal(el, boxEl, padX) {
+        const room = boxEl.clientWidth - padX * 2;
+        if (room <= 0) return;
+        const m = inkMetrics(100, el.textContent);
+        const n = el.textContent.length;
+        const inkW = m.left + m.right + n * -4.5;
+        if (inkW <= 0) return;
+        const size = 100 * room / inkW;
+        el.style.fontSize = size.toFixed(2) + "px";
+        // WebKit applies the (negative) tracking before the first glyph too,
+        // so the ink sits a hair to the right; give that back.
+        el.style.marginLeft = (-0.045 * size).toFixed(1) + "px";
+      }
+
+      function padX() {
+        return parseFloat(getComputedStyle(bandWrap).paddingLeft) || 0;
+      }
+
+      function fit() {
+        const mobile = window.matchMedia("(max-width: 720px)").matches;
+        if (mobile) {
+          fitHorizontal(bandName, bandWrap, padX());
+        } else {
+          fitVertical(railName, rail);
+        }
+      }
+
+      // Reveal immediately, then fit once layout + fonts are settled.
+      document.body.classList.add("is-ready");
+      fit();
+      window.addEventListener("load", fit);
+
+      let raf = 0;
+      window.addEventListener("resize", () => {
+        cancelAnimationFrame(raf);
+        raf = requestAnimationFrame(fit);
       });
 
-      // Procedural 2-octave value-noise gradient engine + pixelated grain
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(fit);
+      }
+
+      // ---------------------------------------------------------------
+      // Moving procedural noise gradient + pixelated grain (same engine
+      // as pavsefcik.com)
+      // ---------------------------------------------------------------
       function smoothstep(t) {
         return t * t * (3 - 2 * t);
       }
@@ -332,9 +563,23 @@
         data[idx] = last[0]; data[idx + 1] = last[1]; data[idx + 2] = last[2]; data[idx + 3] = 255;
       }
 
-      // Color ramps: starting with the exact warm orange -> peach-rose -> magenta-plum -> lavender from New Model 2.pdf
+      // Default ramp: the orange -> blue one Pavel picked
       const RAMPS = [
-        // 0: New Model 2 (Warm Orange -> Peach Rose -> Deep Magenta -> Soft Lavender)
+        [
+          [0.00, [238, 72, 34]],
+          [0.32, [248, 156, 94]],
+          [0.65, [86, 158, 224]],
+          [1.00, [28, 104, 188]]
+        ],
+        // Blue / teal (pavsefcik-v2.pdf)
+        [
+          [0.00, [54, 168, 184]],
+          [0.30, [50, 152, 196]],
+          [0.55, [47, 119, 212]],
+          [0.80, [61, 107, 221]],
+          [1.00, [96, 110, 222]]
+        ],
+        // Warm (the classic pavsefcik.com band)
         [
           [0.00, [242, 126, 38]],
           [0.26, [244, 152, 114]],
@@ -342,26 +587,12 @@
           [0.72, [162, 68, 146]],
           [1.00, [136, 124, 194]]
         ],
-        // 1: Thermal Sky (Fiery Orange -> Warm Blush -> Cerulean Blue)
-        [
-          [0.00, [238, 72, 34]],
-          [0.32, [248, 156, 94]],
-          [0.65, [86, 158, 224]],
-          [1.00, [28, 104, 188]]
-        ],
-        // 2: Lagoon / Dusk (Teal -> Cobalt -> Violet -> Coral)
+        // Lagoon / dusk
         [
           [0.00, [52, 184, 178]],
           [0.35, [48, 102, 218]],
           [0.72, [158, 118, 222]],
           [1.00, [242, 128, 104]]
-        ],
-        // 3: Cobalt / Amber
-        [
-          [0.00, [236, 118, 34]],
-          [0.38, [224, 148, 132]],
-          [0.70, [74, 108, 236]],
-          [1.00, [42, 66, 198]]
         ]
       ];
 
@@ -370,7 +601,6 @@
       const wrapEl = document.getElementById("fieldWrap");
       const ctx = canvas.getContext("2d");
 
-      // 200x200 tileable grain texture
       (function buildGrainTile() {
         const gCanvas = document.createElement("canvas");
         gCanvas.width = 200;
