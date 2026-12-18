@@ -1,3 +1,6 @@
 HANDOVER.md
 sources/
 .DS_Store
+
+portfolio/*
+!portfolio/index.html
