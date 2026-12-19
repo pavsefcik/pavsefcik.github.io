@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pavel Šefčík — Portfolio (loading mock-up)</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#ffffff">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #ffffff;
+      --ink: #111111;
+      --muted: #7b7b7b;
+      --hairline: #e7e5e2;
+      --font-sans: "Inter Tight", "Helvetica Neue", Helvetica, Arial, sans-serif;
+      --font-mono: "Fira Code", ui-monospace, Menlo, monospace;
+      --pad: clamp(1.25rem, 2.6vw, 2rem);
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-variant-ligatures: none;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow: hidden;
+    }
+
+    /* ---------- PDF stage (revealed underneath) ---------- */
+    .pdf-stage {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: #525659;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.5s var(--ease-out);
+    }
+
+    .pdf-stage.is-visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* ---------- loading screen ---------- */
+    .loader {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 0.55s var(--ease-out), visibility 0s linear 0.55s;
+    }
+
+    .loader.is-leaving {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .loader-body {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+      text-align: center;
+      padding: var(--pad) var(--pad) clamp(1.5rem, 5vh, 3rem);
+      opacity: 0;
+      transform: translateY(8px);
+      filter: blur(2.5px);
+      transition:
+        opacity 0.7s var(--ease-out),
+        transform 0.7s var(--ease-out),
+        filter 0.7s var(--ease-out);
+    }
+
+    .loader.is-shown .loader-body {
+      opacity: 1;
+      transform: translateY(0);
+      filter: blur(0);
+    }
+
+    .loader.is-leaving .loader-body {
+      opacity: 0;
+      transform: translateY(-8px);
+      filter: blur(2.5px);
+      transition-duration: 0.35s;
+    }
+
+    .eyebrow {
+      margin-bottom: 0;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 400;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .progress {
+      width: min(26rem, 100%);
+      margin-top: clamp(1.1rem, 3vh, 1.75rem);
+    }
+
+    .progress-track {
+      position: relative;
+      height: 1px;
+      background: var(--hairline);
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, #ee4822 0%, #f89c5e 38%, #569ee0 72%, #1c68bc 100%);
+      transform-origin: 0 50%;
+      transform: scaleX(0);
+      will-change: transform;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 1rem;
+      margin-top: 0.7rem;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      line-height: 1.4;
+      color: var(--muted);
+    }
+
+    .progress-meta .pct {
+      color: var(--ink);
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .loader-error {
+      display: none;
+      margin-top: 0.9rem;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      line-height: 1.5;
+      color: var(--ink);
+    }
+
+    .loader-error.is-visible {
+      display: block;
+    }
+
+    .loader-error a {
+      color: inherit;
+      text-underline-offset: 3px;
+    }
+
+    /* Bottom gradient band, echoing the site footer. */
+    .loader-band {
+      position: relative;
+      flex: 0 0 auto;
+      width: 100%;
+      height: clamp(128px, 16.5vh, 175px);
+      overflow: hidden;
+      isolation: isolate;
+      background: linear-gradient(100deg, #ee4822 0%, #f89c5e 32%, #569ee0 65%, #1c68bc 100%);
+    }
+
+    .loader-band::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      image-rendering: pixelated;
+      mix-blend-mode: overlay;
+      opacity: 0.22;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .loader-body,
+      .loader,
+      .pdf-stage {
+        transition-duration: 0.01s;
+      }
+      .loader-body {
+        transform: none;
+        filter: none;
+      }
+      .loader.is-leaving .loader-body {
+        transform: none;
+        filter: none;
+      }
+    }
+
+    /* ---------- mock-up controls (not part of the loading screen) ---------- */
+    .mock-panel {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px 8px 12px;
+      border: 1px solid rgba(17, 17, 17, 0.12);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.86);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 6px 24px rgba(17, 17, 17, 0.08);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      line-height: 1;
+      color: var(--muted);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .mock-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+
+    .mock-tag::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ee4822, #1c68bc);
+    }
+
+    .mock-panel select,
+    .mock-panel button {
+      font: inherit;
+      color: var(--ink);
+      background: transparent;
+      border: 1px solid rgba(17, 17, 17, 0.16);
+      border-radius: 999px;
+      padding: 5px 9px;
+      cursor: pointer;
+    }
+
+    .mock-panel select:focus-visible,
+    .mock-panel button:focus-visible {
+      outline: 1px solid var(--ink);
+      outline-offset: 2px;
+    }
+
+    .mock-panel button:hover {
+      border-color: rgba(17, 17, 17, 0.45);
+    }
+
+    @media (max-width: 640px) {
+      .mock-panel {
+        left: 10px;
+        right: 10px;
+        top: 10px;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        border-radius: 14px;
+      }
+      .mock-panel .mock-label {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <iframe class="pdf-stage" id="pdfStage" title="Sefcik Portfolio 2025 PDF" hidden></iframe>
+
+  <div class="loader" id="loader" role="status" aria-live="polite" aria-label="Loading portfolio PDF">
+    <div class="loader-body">
+      <p class="eyebrow">Portfolio — PDF · 62 pages · 17.1 MB</p>
+
+      <div class="progress">
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressTrack">
+          <div class="progress-bar" id="progressBar"></div>
+        </div>
+        <div class="progress-meta">
+          <span id="status">Loading portfolio</span>
+          <span class="pct" id="pct">0%</span>
+        </div>
+        <p class="loader-error" id="error">
+          Could not load the PDF from this page. Open it directly:
+          <a href="Sefcik_Portfolio_2025.pdf">Sefcik_Portfolio_2025.pdf</a>
+        </p>
+      </div>
+    </div>
+
+    <div class="loader-band" aria-hidden="true"></div>
+  </div>
+
+  <!-- Mock-up only: controls to replay the loading screen at different speeds -->
+  <div class="mock-panel" role="group" aria-label="Mock-up controls">
+    <span class="mock-tag">Mock-up</span>
+    <label class="mock-label" for="speed">Speed</label>
+    <select id="speed" aria-label="Simulated download speed">
+      <option value="cached">Cached (real)</option>
+      <option value="4g" selected>4G · ~5s</option>
+      <option value="slow">Slow · ~12s</option>
+    </select>
+    <button type="button" id="replay">Replay ↻</button>
+  </div>
+
+  <script>
+    (function () {
+      const PDF_URL = "https://nzp6drskrruz.opentunnel.xyz/portfolio/Sefcik_Portfolio_2025.pdf";
+      /* Simulated minimum download durations. "cached" only needs a beat so
+         the entrance/exit still reads; the other two pace the same streamed
+         fetch so you can watch the progress bar fill. */
+      const SPEEDS = { cached: 700, "4g": 5200, slow: 12000 };
+
+      const loader = document.getElementById("loader");
+      const bar = document.getElementById("progressBar");
+      const pct = document.getElementById("pct");
+      const status = document.getElementById("status");
+      const track = document.getElementById("progressTrack");
+      const errorBox = document.getElementById("error");
+      const stage = document.getElementById("pdfStage");
+      const speedSel = document.getElementById("speed");
+      const replayBtn = document.getElementById("replay");
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+      let runId = 0;
+      let controller = null;
+      let pdfObjectUrl = null;
+
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+      function paint(ratio) {
+        const value = Math.max(0, Math.min(1, ratio));
+        bar.style.transform = "scaleX(" + value.toFixed(4) + ")";
+        const n = Math.round(value * 100);
+        pct.textContent = n + "%";
+        track.setAttribute("aria-valuenow", String(n));
+        if (value < 0.02) status.textContent = "Loading portfolio";
+        else if (value < 1) status.textContent = "Loading portfolio…";
+        else status.textContent = "Preparing pages…";
+      }
+
+      function reset() {
+        errorBox.classList.remove("is-visible");
+        stage.classList.remove("is-visible");
+        stage.hidden = true;
+        stage.removeAttribute("src");
+        loader.classList.remove("is-leaving");
+        loader.classList.add("is-shown");
+        paint(0);
+      }
+
+      async function run() {
+        const myRun = ++runId;
+        if (controller) controller.abort();
+        controller = new AbortController();
+
+        if (pdfObjectUrl) {
+          URL.revokeObjectURL(pdfObjectUrl);
+          pdfObjectUrl = null;
+        }
+
+        reset();
+
+        const minMs = (SPEEDS[speedSel.value] || SPEEDS.cached) * (reduceMotion.matches ? 0.4 : 1);
+        const started = performance.now();
+
+        let chunks = [];
+        let received = 0;
+        let total = 0;
+        let streamDone = false;
+        let failed = false;
+
+        fetch(PDF_URL, { signal: controller.signal, cache: "default" })
+          .then(async (res) => {
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            total = Number(res.headers.get("Content-Length")) || 0;
+            if (!res.body) {
+              const buf = await res.arrayBuffer();
+              chunks = [buf];
+              received = buf.byteLength;
+              total = total || received;
+              streamDone = true;
+              return;
+            }
+            const reader = res.body.getReader();
+            for (;;) {
+              const { value, done } = await reader.read();
+              if (done) break;
+              chunks.push(value);
+              received += value.byteLength;
+            }
+            if (!total) total = received;
+            streamDone = true;
+          })
+          .catch((err) => {
+            if (err && err.name === "AbortError") return;
+            failed = true;
+          });
+
+        await new Promise((resolve) => {
+          function tick(now) {
+            if (myRun !== runId) return resolve();
+
+            if (failed) {
+              status.textContent = "Could not load PDF";
+              pct.textContent = "—";
+              errorBox.classList.add("is-visible");
+              return resolve();
+            }
+
+            const elapsed = now - started;
+            const timeRatio = minMs > 0 ? Math.min(1, elapsed / minMs) : 1;
+            const realRatio = total ? Math.min(1, received / total) : (streamDone ? 1 : 0);
+            /* Reveal progress at the slower of the real download and the
+               simulated pace, so a cached PDF still fills smoothly. */
+            paint(Math.min(realRatio, timeRatio));
+
+            if (streamDone && timeRatio >= 1) return resolve();
+            requestAnimationFrame(tick);
+          }
+          requestAnimationFrame(tick);
+        });
+
+        if (myRun !== runId || failed) return;
+
+        paint(1);
+        const blob = new Blob(chunks, { type: "application/pdf" });
+        pdfObjectUrl = URL.createObjectURL(blob);
+
+        await wait(reduceMotion.matches ? 20 : 280);
+        if (myRun !== runId) return;
+
+        stage.src = pdfObjectUrl;
+        stage.hidden = false;
+        stage.classList.add("is-visible");
+        loader.classList.add("is-leaving");
+      }
+
+      replayBtn.addEventListener("click", run);
+      speedSel.addEventListener("change", run);
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "r" || e.key === "R") {
+          if (document.activeElement && /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName)) return;
+          run();
+        }
+      });
+
+      /* Start once fonts are in (with a short cap) so the name doesn't jump. */
+      const fontsReady = document.fonts && document.fonts.ready
+        ? document.fonts.ready
+        : Promise.resolve();
+      Promise.race([fontsReady, wait(900)]).then(run);
+    })();
+  </script>
+</body>
+</html>

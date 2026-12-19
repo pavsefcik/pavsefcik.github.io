@@ -4,3 +4,4 @@ sources/
 
 portfolio/*
 !portfolio/index.html
+!portfolio/mockup.html
