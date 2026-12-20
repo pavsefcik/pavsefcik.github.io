@@ -5,4 +5,3 @@ sources/
 portfolio/*
 !portfolio/index.html
 !portfolio/mockup.html
-!portfolio/viewer.html
