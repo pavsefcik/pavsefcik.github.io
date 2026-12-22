@@ -338,8 +338,9 @@
        the name switches to the horizontal one above the band. */
     @media (max-width: 900px) {
       .stage {
-        padding-left: var(--pad);
-        padding-right: var(--pad);
+        display: block;
+        flex: 0 0 auto;
+        padding: 0 var(--pad);
       }
       .rail {
         display: none;
@@ -348,11 +349,21 @@
         display: block;
       }
       .content {
+        display: block;
         padding-left: 0;
       }
+      /* Phones: the first screen is the intro copy alone, anchored to the
+         bottom of the viewport; the links, name and gradient band follow
+         below the fold and are revealed by scrolling down. */
       .lede {
-        margin-top: clamp(1.75rem, 6vh, 3rem);
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        min-height: 100vh;
+        min-height: 100svh;
+        margin-top: 0;
         max-width: none;
+        padding: var(--pad) 0 clamp(1.75rem, 5vh, 3rem);
         font-size: 1.0625rem;
         line-height: 1.45;
       }
@@ -360,6 +371,7 @@
         display: grid;
         grid-template-columns: 1fr 1fr;
         width: auto;
+        margin-top: 0;
         justify-content: normal;
         column-gap: 1.75rem;
         row-gap: 1.75rem;
